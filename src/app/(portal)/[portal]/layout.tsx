@@ -4,6 +4,8 @@ import type { NavGroup } from "@/components/layout/nav-types";
 import { BackendNotice } from "@/components/ui/backend-notice";
 import { MODULES } from "@/config/modules";
 import { PORTALS, PORTAL_KEYS, isPortalKey } from "@/config/portals";
+import { requirePortal } from "@/lib/auth/session";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const dynamicParams = false;
 
@@ -14,6 +16,7 @@ export function generateStaticParams() {
 export default async function PortalLayout({ children, params }: LayoutProps<"/[portal]">) {
   const { portal } = await params;
   if (!isPortalKey(portal)) notFound();
+  const user = await requirePortal(portal);
   const def = PORTALS[portal];
 
   const groups: NavGroup[] = def.nav.map((section) => ({
@@ -25,7 +28,15 @@ export default async function PortalLayout({ children, params }: LayoutProps<"/[
   }));
 
   return (
-    <AppShell portal={portal} portalName={def.name} roleLabel={def.roleLabel} groups={groups} notice={<BackendNotice />}>
+    <AppShell
+      portal={portal}
+      portalName={def.name}
+      roleLabel={def.roleLabel}
+      userName={user?.fullName ?? "Preview user"}
+      connected={isSupabaseConfigured}
+      groups={groups}
+      notice={isSupabaseConfigured ? undefined : <BackendNotice />}
+    >
       {children}
     </AppShell>
   );

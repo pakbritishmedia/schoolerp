@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ShieldCheck, Smartphone } from "lucide-react";
+import { signOut } from "@/lib/auth/actions";
 import { changePasswordSchema } from "@/lib/validation/password";
 import { flattenErrors, type FieldErrors } from "@/lib/validation/common";
 import { Badge } from "@/components/ui/badge";
@@ -62,9 +63,12 @@ export function Profile() {
           <CardHeader
             title="Active sessions"
             action={
-              <Button variant="danger" size="sm" disabled title={OFFLINE_REASON}>
-                Sign out all devices
-              </Button>
+              <form action={signOut}>
+                <input type="hidden" name="scope" value="global" />
+                <Button type="submit" variant="danger" size="sm">
+                  Sign out all devices
+                </Button>
+              </form>
             }
           />
           <CardBody className="flex items-center gap-3 text-sm text-slate-500">

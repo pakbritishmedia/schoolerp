@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Bell, Menu, Search, X, LogOut, UserCircle } from "lucide-react";
+import { signOut } from "@/lib/auth/actions";
 import { SidebarNav } from "./sidebar";
 import type { NavGroup } from "./nav-types";
 
@@ -10,6 +11,8 @@ export function AppShell({
   portal,
   portalName,
   roleLabel,
+  userName,
+  connected,
   groups,
   notice,
   children,
@@ -17,6 +20,8 @@ export function AppShell({
   portal: string;
   portalName: string;
   roleLabel: string;
+  userName: string;
+  connected: boolean;
   groups: NavGroup[];
   notice?: React.ReactNode;
   children: React.ReactNode;
@@ -96,7 +101,7 @@ export function AppShell({
                     <UserCircle className="h-5 w-5" aria-hidden />
                   </span>
                   <span className="hidden text-left sm:block">
-                    <span className="block text-sm font-medium leading-tight text-ink">Preview user</span>
+                    <span className="block text-sm font-medium leading-tight text-ink">{userName}</span>
                     <span className="block text-xs leading-tight text-slate-500">{roleLabel}</span>
                   </span>
                 </button>
@@ -105,9 +110,17 @@ export function AppShell({
                     <Link role="menuitem" href={`/${portal}/me`} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50" onClick={() => setMenu(false)}>
                       <UserCircle className="h-4 w-4" /> Profile & security
                     </Link>
-                    <Link role="menuitem" href="/login" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50">
-                      <LogOut className="h-4 w-4" /> Switch portal / sign out
-                    </Link>
+                    {connected ? (
+                      <form action={signOut}>
+                        <button role="menuitem" type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">
+                          <LogOut className="h-4 w-4" /> Sign out
+                        </button>
+                      </form>
+                    ) : (
+                      <Link role="menuitem" href="/login" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50">
+                        <LogOut className="h-4 w-4" /> Switch portal
+                      </Link>
+                    )}
                   </div>
                 ) : null}
               </div>

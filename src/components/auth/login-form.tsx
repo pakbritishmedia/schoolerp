@@ -5,6 +5,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { Eye, EyeOff, Info } from "lucide-react";
 import { flattenErrors, type FieldErrors } from "@/lib/validation/common";
+import { signIn, type ActionState } from "@/lib/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 
@@ -13,25 +14,30 @@ const loginSchema = z.object({
   password: z.string().min(1, "Enter your password"),
 });
 
-export function LoginForm() {
+export function LoginForm({ connected, next }: { connected: boolean; next?: string }) {
+  const [state, formAction, pending] = React.useActionState<ActionState, FormData>(signIn, {});
   const [errors, setErrors] = React.useState<FieldErrors>({});
   const [show, setShow] = React.useState(false);
   const [notice, setNotice] = React.useState(false);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
     const parsed = loginSchema.safeParse(Object.fromEntries(new FormData(e.currentTarget)));
     if (!parsed.success) {
+      e.preventDefault();
       setErrors(flattenErrors(parsed.error));
       setNotice(false);
       return;
     }
     setErrors({});
-    setNotice(true);
+    if (!connected) {
+      e.preventDefault();
+      setNotice(true);
+    }
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
+    <form action={formAction} onSubmit={onSubmit} noValidate className="space-y-4">
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       <Field label="Email or username" htmlFor="identifier" error={errors.identifier}>
         <Input id="identifier" name="identifier" autoComplete="username" autoFocus />
       </Field>
@@ -62,8 +68,13 @@ export function LoginForm() {
           Sign-in isn&apos;t connected yet. Accounts are created once the PBSS database is set up. Use a portal preview below for now.
         </p>
       ) : null}
-      <Button type="submit" size="lg" className="w-full">
-        Sign in
+      {state.error ? (
+        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {state.error}
+        </p>
+      ) : null}
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        {pending ? "Signing in…" : "Sign in"}
       </Button>
     </form>
   );
