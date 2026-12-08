@@ -7,9 +7,9 @@ export function MyAttendance() {
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <KpiCard label="Attendance %" hint="This academic year" icon="CalendarCheck" />
-        <KpiCard label="Days present" icon="CheckCircle2" />
-        <KpiCard label="Days absent" icon="UserX" />
-        <KpiCard label="Late arrivals" icon="Clock" />
+        <KpiCard label="Days present" tone="emerald" icon="CheckCircle2" />
+        <KpiCard label="Days absent" tone="red" icon="UserX" />
+        <KpiCard label="Late arrivals" tone="gold" icon="Clock" />
       </div>
       <SchoolCalendar />
       <DataTable columns={["Date", "Status", "Remarks", "Marked by"]} emptyTitle="No attendance records" />

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { KpiCard, TONES } from "@/components/ui/kpi-card";
 import { OfflineHint } from "@/components/ui/offline-action";
 
 export function LeaveApplication() {
@@ -35,8 +35,8 @@ export function LeaveApplication() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {LEAVE_TYPES.slice(0, 4).map((t) => (
-          <KpiCard key={t} label={`${t} balance`} hint="Days remaining" />
+        {LEAVE_TYPES.slice(0, 4).map((t, i) => (
+          <KpiCard key={t} tone={TONES[i % TONES.length]} label={`${t} balance`} hint="Days remaining" />
         ))}
       </div>
       <Card>

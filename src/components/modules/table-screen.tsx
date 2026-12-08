@@ -5,7 +5,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { Input, Select } from "@/components/ui/form";
 import { getIcon } from "@/components/ui/icon-map";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { KpiCard, TONES } from "@/components/ui/kpi-card";
 import { OFFLINE_REASON } from "@/components/ui/offline-action";
 import { PageHeader } from "@/components/ui/page-header";
 import { Tabs } from "@/components/ui/tabs";
@@ -58,8 +58,8 @@ export async function TableScreen({ portal, module }: { portal: PortalKey; modul
 
       {module.kpis?.length ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {module.kpis.map((k) => (
-            <KpiCard key={k} label={k} value={loaded?.kpis?.[k]} />
+          {module.kpis.map((k, i) => (
+            <KpiCard key={k} label={k} tone={TONES[i % TONES.length]} value={loaded?.kpis?.[k]} />
           ))}
         </div>
       ) : null}

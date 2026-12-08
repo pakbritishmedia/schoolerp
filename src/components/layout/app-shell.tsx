@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Bell, Menu, Search, X, LogOut, UserCircle } from "lucide-react";
 import { signOut } from "@/lib/auth/actions";
@@ -72,16 +73,26 @@ export function AppShell({
             >
               <Menu className="h-5 w-5" />
             </button>
+            <Link href={`/${portal}`} className="flex items-center gap-2 lg:hidden" aria-label="Dashboard">
+              <Image src="/brand/emblem.png" alt="" width={32} height={32} />
+              <span className="text-sm font-extrabold tracking-wide text-brand-600 sm:hidden">PBSS</span>
+            </Link>
             <form role="search" className="relative hidden max-w-md flex-1 sm:block" onSubmit={(e) => e.preventDefault()}>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
               <input
                 type="search"
                 placeholder="Search students, staff, vouchers…"
                 aria-label="Search"
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-navy-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-100"
+                className="h-10 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-navy-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-100"
               />
             </form>
             <div className="ml-auto flex items-center gap-1">
+              <span
+                className={`mr-1 hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold md:inline-flex ${connected ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" : "bg-gold-100 text-gold-700 ring-1 ring-gold-300"}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${connected ? "animate-pulse bg-emerald-500" : "bg-gold-500"}`} aria-hidden />
+                {connected ? "Live" : "Preview"}
+              </span>
               <Link
                 href={`/${portal}/notifications`}
                 className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-ink"
@@ -97,8 +108,8 @@ export function AppShell({
                   aria-haspopup="menu"
                   aria-expanded={menu}
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-700 text-xs font-semibold text-gold-300 ring-2 ring-gold-500/60">
-                    <UserCircle className="h-5 w-5" aria-hidden />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br from-navy-600 to-navy-900 text-xs font-bold text-gold-300 shadow-md ring-2 ring-gold-500/60" aria-hidden>
+                    {initials(userName)}
                   </span>
                   <span className="hidden text-left sm:block">
                     <span className="block text-sm font-medium leading-tight text-ink">{userName}</span>
@@ -106,7 +117,7 @@ export function AppShell({
                   </span>
                 </button>
                 {menu ? (
-                  <div role="menu" className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-lg" onMouseLeave={() => setMenu(false)}>
+                  <div role="menu" className="absolute right-0 mt-2 w-56 animate-fade-up rounded-xl border border-slate-200 bg-white p-1 shadow-xl" onMouseLeave={() => setMenu(false)}>
                     <Link role="menuitem" href={`/${portal}/me`} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50" onClick={() => setMenu(false)}>
                       <UserCircle className="h-4 w-4" /> Profile & security
                     </Link>
@@ -133,4 +144,9 @@ export function AppShell({
       </div>
     </div>
   );
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return (parts[0]?.[0] ?? "U").toUpperCase() + (parts[1]?.[0] ?? "").toUpperCase();
 }
