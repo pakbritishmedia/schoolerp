@@ -65,7 +65,9 @@ export async function Dashboard({ portal }: { portal: PortalDef }) {
           <p className="text-sm text-slate-500">
             <Today />
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{portal.shortName} dashboard</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-navy-800">
+            {portal.shortName} <span className="text-brand-600">dashboard</span>
+          </h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">{portal.description}</p>
         </div>
         {staff ? (
@@ -87,7 +89,7 @@ export async function Dashboard({ portal }: { portal: PortalDef }) {
         )}
       </div>
 
-      <section aria-label="Key figures" className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+      <section aria-label="Key figures" className="stagger grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
         {portal.kpis.map((k) => (
           <KpiCard key={k.label} label={k.label} hint={k.hint} icon={k.icon} value={stats ? KPI_VALUES[k.label]?.(stats) : undefined} />
         ))}
@@ -95,7 +97,7 @@ export async function Dashboard({ portal }: { portal: PortalDef }) {
 
       <section aria-label="Quick actions">
         <h2 className="mb-3 text-sm font-semibold text-ink">Quick actions</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="stagger grid grid-cols-2 gap-3 md:grid-cols-4">
           {portal.quickActions.map((slug) => {
             const m = getModule(slug);
             if (!m) return null;
@@ -104,9 +106,9 @@ export async function Dashboard({ portal }: { portal: PortalDef }) {
               <Link
                 key={slug}
                 href={`/${portal.key}/${slug}`}
-                className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-navy-300 hover:shadow"
+                className="lift group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm hover:border-navy-300"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
                   <Icon className="h-4 w-4" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{m.navLabel ?? m.title}</span>
@@ -118,7 +120,7 @@ export async function Dashboard({ portal }: { portal: PortalDef }) {
       </section>
 
       {portal.charts.length ? (
-        <section aria-label="Analytics" className="grid gap-4 lg:grid-cols-2">
+        <section aria-label="Analytics" className="stagger grid gap-4 lg:grid-cols-2">
           {portal.charts.map((c) => (
             <Card key={c.title}>
               <CardHeader title={c.title} description={c.description} action={<BarChart3 className="h-4 w-4 text-slate-300" aria-hidden />} />
@@ -128,7 +130,7 @@ export async function Dashboard({ portal }: { portal: PortalDef }) {
         </section>
       ) : null}
 
-      <section className="grid gap-4 lg:grid-cols-3">
+      <section className="stagger grid gap-4 lg:grid-cols-3">
         {staff ? (
           <>
             <Card>

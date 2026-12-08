@@ -18,8 +18,8 @@ export function Tabs({ tabs, onChange }: { tabs: string[]; onChange?: (tab: stri
             onChange?.(t);
           }}
           className={cn(
-            "whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-            active === t ? "bg-navy-700 text-white" : "text-slate-600 hover:bg-white hover:text-ink",
+            "whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200",
+            active === t ? "bg-navy-700 text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-navy-700",
           )}
         >
           {t}

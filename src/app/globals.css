@@ -1,28 +1,70 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy-50: #eef2f8;
-  --color-navy-100: #d6deeb;
-  --color-navy-200: #aebdd6;
-  --color-navy-300: #7f94b8;
-  --color-navy-400: #52688f;
-  --color-navy-500: #2f4570;
-  --color-navy-600: #22375e;
-  --color-navy-700: #172b4d;
-  --color-navy-800: #12223d;
-  --color-navy-900: #0c172b;
-  --color-brand-50: #fcecee;
-  --color-brand-100: #f7d0d5;
-  --color-brand-500: #c8334a;
-  --color-brand-600: #b51f32;
-  --color-brand-700: #951828;
-  --color-gold-100: #f6eedb;
-  --color-gold-300: #e6cf9b;
-  --color-gold-500: #d5b36a;
-  --color-gold-700: #a3843e;
-  --color-surface: #f3f5f8;
-  --color-ink: #202938;
+  --color-navy-50: #eaf3fb;
+  --color-navy-100: #cfe3f4;
+  --color-navy-200: #a9cdee;
+  --color-navy-300: #6fa8da;
+  --color-navy-400: #3a87c6;
+  --color-navy-500: #1572b8;
+  --color-navy-600: #0a68ad;
+  --color-navy-700: #005fa3;
+  --color-navy-800: #004a80;
+  --color-navy-900: #00345a;
+  --color-brand-50: #fde8e9;
+  --color-brand-100: #fbc9cb;
+  --color-brand-500: #e5333a;
+  --color-brand-600: #da0308;
+  --color-brand-700: #b00207;
+  --color-gold-100: #fbf1de;
+  --color-gold-300: #ecc98a;
+  --color-gold-500: #d8a24a;
+  --color-gold-700: #a8752c;
+  --color-surface: #f4f7fb;
+  --color-ink: #1d2433;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shine: shine 3s linear infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes shine {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+/* Children appear one after another */
+.stagger > * { animation: var(--animate-fade-up); }
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.stagger > *:nth-child(3) { animation-delay: 0.10s; }
+.stagger > *:nth-child(4) { animation-delay: 0.14s; }
+.stagger > *:nth-child(5) { animation-delay: 0.18s; }
+.stagger > *:nth-child(6) { animation-delay: 0.22s; }
+.stagger > *:nth-child(7) { animation-delay: 0.26s; }
+.stagger > *:nth-child(8) { animation-delay: 0.30s; }
+.stagger > *:nth-child(n+9) { animation-delay: 0.34s; }
+
+.lift { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgb(0 74 128 / 0.35); }
+
+.brand-rule {
+  background: linear-gradient(90deg, var(--color-brand-600), var(--color-gold-500), var(--color-navy-700), var(--color-brand-600));
+  background-size: 200% 100%;
+  animation: var(--animate-shine);
 }
 
 html {

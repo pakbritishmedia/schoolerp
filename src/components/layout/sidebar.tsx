@@ -25,7 +25,10 @@ export function SidebarNav({
   const linkClass = (active: boolean) =>
     cn(
       "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-      active ? "bg-white/10 font-medium text-white" : "text-navy-200 hover:bg-white/5 hover:text-white",
+      "relative transition-all duration-200",
+      active
+        ? "bg-white/15 font-medium text-white shadow-inner before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-full before:bg-gold-500"
+        : "text-navy-100/80 hover:translate-x-0.5 hover:bg-white/10 hover:text-white",
     );
 
   return (
@@ -34,7 +37,7 @@ export function SidebarNav({
         <Logo light />
       </div>
       <div className="px-5 pt-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-gold-500">{portalName}</p>
+        <p className="inline-flex rounded-full bg-brand-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow">{portalName}</p>
       </div>
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Main">
         <Link href={base} onClick={onNavigate} className={linkClass(pathname === base)} aria-current={pathname === base ? "page" : undefined}>
@@ -43,7 +46,7 @@ export function SidebarNav({
         </Link>
         {groups.map((g) => (
           <div key={g.title}>
-            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-navy-300">{g.title}</p>
+            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-300/90">{g.title}</p>
             <ul className="space-y-0.5">
               {g.items.map((item) => {
                 const href = `${base}/${item.slug}`;
@@ -62,7 +65,7 @@ export function SidebarNav({
           </div>
         ))}
       </nav>
-      <div className="border-t border-white/10 px-5 py-3 text-[11px] text-navy-300">PBSS School ERP · v0.1 preview</div>
+      <div className="border-t border-white/10 px-5 py-3 text-[11px] italic text-navy-200">Simplifying Academics · PBSS ERP v0.1</div>
     </div>
   );
 }

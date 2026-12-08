@@ -39,7 +39,7 @@ export function AppShell({
   return (
     <div className="min-h-screen">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-navy-700 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-linear-to-b from-navy-700 via-navy-800 to-navy-900 lg:block">
         <SidebarNav portal={portal} portalName={portalName} groups={groups} />
       </aside>
 
@@ -47,7 +47,7 @@ export function AppShell({
       {open ? (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" className="absolute inset-0 bg-navy-900/60" aria-label="Close menu" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-navy-700 shadow-xl">
+          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] animate-[fade-in_0.2s_ease-out] bg-linear-to-b from-navy-700 via-navy-800 to-navy-900 shadow-xl">
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -97,7 +97,7 @@ export function AppShell({
                   aria-haspopup="menu"
                   aria-expanded={menu}
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-700 text-xs font-semibold text-gold-500">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-700 text-xs font-semibold text-gold-300 ring-2 ring-gold-500/60">
                     <UserCircle className="h-5 w-5" aria-hidden />
                   </span>
                   <span className="hidden text-left sm:block">
@@ -126,6 +126,7 @@ export function AppShell({
               </div>
             </div>
           </div>
+          <div className="brand-rule h-1" aria-hidden />
           {notice}
         </header>
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">{children}</main>
