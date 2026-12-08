@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { CheckCircle2, FileUp, Trash2 } from "lucide-react";
+import { submitAdmission } from "@/features/admissions/actions";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { admissionSchema, GENDERS } from "@/lib/validation/admission";
 import { flattenErrors, validateUpload, type FieldErrors } from "@/lib/validation/common";
 import { Button } from "@/components/ui/button";
@@ -33,10 +35,14 @@ export function AdmissionForm() {
   const [errors, setErrors] = React.useState<FieldErrors>({});
   const [docs, setDocs] = React.useState<Record<string, { name: string; error?: string }>>({});
   const [validated, setValidated] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+  const [saved, setSaved] = React.useState<string | null>(null);
+  const [serverError, setServerError] = React.useState<string | null>(null);
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+    const form = e.currentTarget;
+    const data = Object.fromEntries([...new FormData(form).entries()].filter(([, v]) => typeof v === "string"));
     const parsed = admissionSchema.safeParse(data);
     if (!parsed.success) {
       const errs = flattenErrors(parsed.error);
@@ -48,6 +54,20 @@ export function AdmissionForm() {
     }
     setErrors({});
     setValidated(true);
+    setServerError(null);
+    if (!isSupabaseConfigured) return;
+    setSaving(true);
+    const res = await submitAdmission(data);
+    setSaving(false);
+    if (res.ok) {
+      setSaved(res.applicationNo);
+      form.reset();
+      setDocs({});
+      setValidated(false);
+    } else {
+      setServerError(res.error);
+      if (res.fieldErrors) setErrors(res.fieldErrors);
+    }
   }
 
   return (
@@ -195,7 +215,15 @@ export function AdmissionForm() {
       </Card>
 
       <div className="sticky bottom-0 -mx-4 flex flex-col gap-3 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:rounded-xl sm:border">
-        {validated ? (
+        {saved ? (
+          <p className="flex items-center gap-1.5 text-sm text-green-700" role="status">
+            <CheckCircle2 className="h-4 w-4" /> Application {saved} submitted. It now appears under Admissions → New.
+          </p>
+        ) : serverError ? (
+          <p className="text-sm text-red-700" role="alert">
+            {serverError}
+          </p>
+        ) : validated && !isSupabaseConfigured ? (
           <p className="flex items-center gap-1.5 text-sm text-green-700" role="status">
             <CheckCircle2 className="h-4 w-4" /> All fields are valid. Submission will be saved once the database is connected.
           </p>
@@ -203,10 +231,14 @@ export function AdmissionForm() {
           <p className="text-sm text-red-700" role="alert">
             Please fix {Object.keys(errors).length} field{Object.keys(errors).length > 1 ? "s" : ""} highlighted above.
           </p>
+        ) : isSupabaseConfigured ? (
+          <p className="text-xs text-slate-500">Documents are uploaded after the application is saved.</p>
         ) : (
           <OfflineHint />
         )}
-        <Button type="submit">Check & submit application</Button>
+        <Button type="submit" disabled={saving}>
+          {saving ? "Submitting…" : isSupabaseConfigured ? "Submit application" : "Check & submit application"}
+        </Button>
       </div>
     </form>
   );

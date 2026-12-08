@@ -9,8 +9,28 @@ import { KpiCard } from "@/components/ui/kpi-card";
 import { OFFLINE_REASON } from "@/components/ui/offline-action";
 import { PageHeader } from "@/components/ui/page-header";
 import { Tabs } from "@/components/ui/tabs";
+import { LOADERS, type LoadedTable } from "@/features/loaders";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
 
-export function TableScreen({ portal, module }: { portal: PortalKey; module: TableModule }) {
+export async function TableScreen({ portal, module }: { portal: PortalKey; module: TableModule }) {
+  const loader = LOADERS[module.slug] as (typeof LOADERS)[string] | undefined;
+  let loaded: LoadedTable | null = null;
+  let loadError = false;
+  if (isSupabaseConfigured && loader) {
+    try {
+      loaded = await loader(await createClient());
+    } catch {
+      loadError = true;
+    }
+  }
+  const emptyDescription = !isSupabaseConfigured
+    ? undefined
+    : loadError
+      ? "Couldn't load records. Refresh the page; if it keeps happening, contact the administrator."
+      : loader
+        ? "Nothing has been recorded here yet."
+        : "This list is not connected to the database yet. It is scheduled in the next build phase.";
   const allowed = portalModuleSlugs(portal);
   const actions = (module.actions ?? []).map((a) => {
     const Icon = getIcon(a.icon);
@@ -39,7 +59,7 @@ export function TableScreen({ portal, module }: { portal: PortalKey; module: Tab
       {module.kpis?.length ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {module.kpis.map((k) => (
-            <KpiCard key={k} label={k} />
+            <KpiCard key={k} label={k} value={loaded?.kpis?.[k]} />
           ))}
         </div>
       ) : null}
@@ -72,7 +92,7 @@ export function TableScreen({ portal, module }: { portal: PortalKey; module: Tab
         </form>
       ) : null}
 
-      <DataTable columns={module.columns} emptyTitle={module.emptyTitle} caption={module.title} />
+      <DataTable columns={module.columns} rows={loaded?.rows} emptyTitle={module.emptyTitle} emptyDescription={emptyDescription} caption={module.title} />
     </div>
   );
 }

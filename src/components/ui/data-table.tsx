@@ -8,11 +8,13 @@ export function DataTable({
   columns,
   rows = [],
   emptyTitle,
+  emptyDescription,
   caption,
 }: {
   columns: string[];
   rows?: React.ReactNode[][];
   emptyTitle: string;
+  emptyDescription?: string;
   caption?: string;
 }) {
   return (
@@ -42,7 +44,7 @@ export function DataTable({
           </tbody>
         </table>
       </div>
-      {rows.length === 0 ? <EmptyState title={emptyTitle} /> : null}
+      {rows.length === 0 ? <EmptyState title={emptyTitle} description={emptyDescription} /> : null}
     </div>
   );
 }

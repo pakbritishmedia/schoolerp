@@ -8,8 +8,55 @@ import { KpiCard } from "@/components/ui/kpi-card";
 import { getIcon } from "@/components/ui/icon-map";
 import { Select } from "@/components/ui/form";
 import { Today } from "@/components/ui/today";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
+import { formatPKR } from "@/lib/utils";
 
-export function Dashboard({ portal }: { portal: PortalDef }) {
+type Stats = Record<string, number | undefined>;
+const num = (v?: number) => (v === undefined ? undefined : Number(v).toLocaleString("en-PK"));
+const pkr = (v?: number) => (v === undefined ? undefined : formatPKR(Number(v)));
+const pct = (a?: number, b?: number) => (a === undefined || !b ? undefined : `${Math.round((Number(a) / Number(b)) * 100)}%`);
+
+/** Maps KPI labels to figures from dashboard_stats(); figures the user may not see stay undefined (shown as —). */
+const KPI_VALUES: Record<string, (s: Stats) => string | undefined> = {
+  "Total students": (s) => num(s.students),
+  "Active students": (s) => num(s.students),
+  "Total teachers": (s) => num(s.teachers),
+  "Total employees": (s) => num(s.employees),
+  "Total parents": (s) => num(s.parents),
+  "Total classes": (s) => num(s.classes),
+  "Classes & sections": (s) => num(s.classes),
+  "Student attendance today": (s) => pct(s.att_present, s.att_marked),
+  "Students present today": (s) => pct(s.att_present, s.att_marked),
+  "Absent today": (s) => num(s.att_absent),
+  "Staff attendance today": (s) => pct(s.staff_in, s.employees),
+  "Teachers present today": (s) => num(s.staff_in),
+  "Fee collected this month": (s) => pkr(s.collected_month),
+  "Collected this month": (s) => pkr(s.collected_month),
+  "Collected today": (s) => pkr(s.collected_today),
+  "Outstanding fees": (s) => pkr(s.outstanding),
+  Outstanding: (s) => pkr(s.outstanding),
+  Defaulters: (s) => num(s.defaulters),
+  "Expenses this month": (s) => pkr(s.expenses_month),
+  "Net position": (s) => (s.collected_month === undefined || s.expenses_month === undefined ? undefined : formatPKR(Number(s.collected_month) - Number(s.expenses_month))),
+  "Pending approvals": (s) => num(s.pending_approvals),
+  "New applications": (s) => num(s.admissions_new),
+  "Approved this month": (s) => num(s.admissions_approved_month),
+  "Fee collection rate": (s) => pct(s.collected_month, s.billed_month),
+};
+
+async function loadStats(): Promise<Stats | null> {
+  if (!isSupabaseConfigured) return null;
+  try {
+    const { data } = await (await createClient()).rpc("dashboard_stats");
+    return (data as Stats) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function Dashboard({ portal }: { portal: PortalDef }) {
+  const stats = await loadStats();
   const staff = portal.key !== "parent" && portal.key !== "student";
   return (
     <div className="space-y-6">
@@ -42,7 +89,7 @@ export function Dashboard({ portal }: { portal: PortalDef }) {
 
       <section aria-label="Key figures" className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
         {portal.kpis.map((k) => (
-          <KpiCard key={k.label} label={k.label} hint={k.hint} icon={k.icon} />
+          <KpiCard key={k.label} label={k.label} hint={k.hint} icon={k.icon} value={stats ? KPI_VALUES[k.label]?.(stats) : undefined} />
         ))}
       </section>
 
